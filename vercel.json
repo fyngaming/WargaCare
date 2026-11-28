@@ -31,8 +31,11 @@
     }
   ],
   "env": {
+    "APP_NAME": "WargaCare",
     "APP_ENV": "production",
-    "APP_DEBUG": "false",
+    "APP_KEY": "base64:A8OR/EfyAUgKfh2TPYnDTg9uky1trloW1lks52KJNEk=",
+    "APP_DEBUG": "true",
+    "APP_URL": "https://wargacare.vercel.app",
     "APP_CONFIG_CACHE": "/tmp/config.php",
     "APP_EVENTS_CACHE": "/tmp/events.php",
     "APP_PACKAGES_CACHE": "/tmp/packages.php",
@@ -41,6 +44,8 @@
     "VIEW_COMPILED_PATH": "/tmp/storage/framework/views",
     "CACHE_STORE": "array",
     "SESSION_DRIVER": "cookie",
-    "LOG_CHANNEL": "stderr"
+    "LOG_CHANNEL": "stderr",
+    "DB_CONNECTION": "sqlite",
+    "DB_DATABASE": "/tmp/database.sqlite"
   }
 }
