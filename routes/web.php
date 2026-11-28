@@ -8,6 +8,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Warga\DashboardController as WargaDashboardController;
 use App\Http\Controllers\Warga\ProfilController;
 use App\Http\Controllers\Warga\TagihanWargaController;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +27,20 @@ Route::get('/', function () {
     }
 
     return redirect()->route('login');
+});
+
+// Emergency Database Setup Route for Serverless / Cloud
+Route::get('/setup-database', function () {
+    try {
+        Artisan::call('migrate:fresh', [
+            '--force' => true,
+            '--seed' => true,
+        ]);
+
+        return response('<h3>Database Berhasil Dimigrasi & Diseed Otomatis!</h3><p>Akun Admin: <b>081234567890</b> | Password: <b>admin123</b></p><br><a href="/login" style="padding: 10px 20px; background: #2563eb; color: white; border-radius: 6px; text-decoration: none;">Klik di Sini untuk Login</a>');
+    } catch (Throwable $e) {
+        return response('Gagal migrasi: '.$e->getMessage(), 500);
+    }
 });
 
 // Autentikasi Guest (Warga & Admin)

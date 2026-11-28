@@ -13,13 +13,13 @@ foreach ($dirs as $dir) {
     }
 }
 
-// Copy SQLite database to /tmp if it doesn't exist yet
-if (! file_exists('/tmp/database.sqlite')) {
-    $seedDb = __DIR__.'/../database/database.sqlite';
-    if (file_exists($seedDb)) {
-        @copy($seedDb, '/tmp/database.sqlite');
-    } else {
-        @touch('/tmp/database.sqlite');
+// Ensure SQLite database exists and has seed data
+$tmpDb = '/tmp/database.sqlite';
+$seedDb = __DIR__.'/../database/database.sqlite';
+
+if (! file_exists($tmpDb) || filesize($tmpDb) < 10000) {
+    if (file_exists($seedDb) && filesize($seedDb) >= 10000) {
+        @copy($seedDb, $tmpDb);
     }
 }
 
