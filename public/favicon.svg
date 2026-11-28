@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="wargacare-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#4f46e5" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.15" />
+    </filter>
+  </defs>
+
+  <!-- Background Card -->
+  <rect width="64" height="64" rx="16" fill="url(#wargacare-grad)" />
+
+  <!-- House Roof & Chimney -->
+  <path d="M44 20 L44 27 L39 22.8 L39 20 Z" fill="#ffffff" opacity="0.9" />
+  <path d="M32 14 L12 30 L16 30 L16 48 C16 49.1 16.9 50 18 50 L46 50 C47.1 50 48 49.1 48 48 L48 30 L52 30 Z" fill="#ffffff" filter="url(#shadow)" />
+
+  <!-- Door / Window -->
+  <rect x="26" y="34" width="12" height="16" rx="3" fill="#2563eb" />
+  <circle cx="35" cy="42" r="1.5" fill="#ffffff" />
+</svg>
