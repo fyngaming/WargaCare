@@ -1,0 +1,6 @@
+/tests
+/database/wargacare.sql
+/node_modules
+/vendor
+.git
+.github
