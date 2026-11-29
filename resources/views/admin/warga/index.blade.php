@@ -44,12 +44,6 @@
                 @endif
             </a>
 
-            <!-- Download Template Excel -->
-            <a href="{{ route('admin.warga.template') }}" class="px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition flex items-center gap-1.5">
-                <i class="fa-solid fa-file-excel text-emerald-600"></i>
-                <span>Template Excel</span>
-            </a>
-
             <!-- Tombol Modal Import -->
             <button onclick="document.getElementById('modal-import').classList.remove('hidden')" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition flex items-center gap-1.5">
                 <i class="fa-solid fa-file-import"></i>

@@ -25,8 +25,6 @@
                         <th class="py-3.5 px-6">Nama Kepala Keluarga</th>
                         <th class="py-3.5 px-6">No. WhatsApp</th>
                         <th class="py-3.5 px-6">Blok Rumah</th>
-                        <th class="py-3.5 px-6">Lebar Rumah</th>
-                        <th class="py-3.5 px-6">Anggota KK</th>
                         <th class="py-3.5 px-6">Waktu Daftar</th>
                         <th class="py-3.5 px-6 text-right">Keputusan</th>
                     </tr>
@@ -47,12 +45,6 @@
                                 <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">
                                     {{ $warga->blok_rumah }}
                                 </span>
-                            </td>
-                            <td class="py-4 px-6 font-semibold text-slate-700">
-                                {{ $warga->lebar_rumah }} Meter
-                            </td>
-                            <td class="py-4 px-6 font-semibold text-slate-700">
-                                {{ $warga->jumlah_anggota_keluarga }} Orang
                             </td>
                             <td class="py-4 px-6 text-xs text-slate-400">
                                 {{ $warga->created_at->diffForHumans() }}
@@ -80,7 +72,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center py-12 text-slate-400">
+                            <td colspan="5" class="text-center py-12 text-slate-400">
                                 <i class="fa-solid fa-circle-check text-4xl mb-2 text-emerald-400 block"></i>
                                 Tidak ada pendaftaran warga baru yang menunggu persetujuan.
                             </td>
