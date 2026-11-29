@@ -1,5 +1,11 @@
 <?php
 
+// Ensure HTTPS is recognized behind Vercel reverse proxy
+if (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') {
+    $_SERVER['HTTPS'] = 'on';
+    $_SERVER['SERVER_PORT'] = 443;
+}
+
 // Ensure writable directories in Vercel's ephemeral /tmp
 $dirs = [
     '/tmp/storage/framework/views',
