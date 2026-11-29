@@ -90,39 +90,6 @@
                     </div>
                 </div>
 
-                <!-- Grid: Parameter Tarif Retribusi (Lebar Rumah & Jumlah Anggota) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
-                    <div>
-                        <label for="lebar_rumah" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                            Lebar Depan Rumah (Meter)
-                        </label>
-                        <div class="relative">
-                            <input type="number" step="0.5" min="1" max="100" id="lebar_rumah" name="lebar_rumah" value="{{ old('lebar_rumah', '6') }}" required
-                                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-blue-600 text-sm font-semibold outline-none transition">
-                            <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-xs font-bold text-slate-400 pointer-events-none">Meter</span>
-                        </div>
-                        <p class="text-[11px] text-slate-500 mt-1">Dasar perhitungan retribusi</p>
-                        @error('lebar_rumah')
-                            <p class="text-xs text-rose-500 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <div>
-                        <label for="jumlah_anggota_keluarga" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                            Jumlah Anggota Keluarga
-                        </label>
-                        <div class="relative">
-                            <input type="number" min="1" max="30" id="jumlah_anggota_keluarga" name="jumlah_anggota_keluarga" value="{{ old('jumlah_anggota_keluarga', '3') }}" required
-                                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-blue-600 text-sm font-semibold outline-none transition">
-                            <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-xs font-bold text-slate-400 pointer-events-none">Orang</span>
-                        </div>
-                        <p class="text-[11px] text-slate-500 mt-1">Yang tinggal di rumah ini</p>
-                        @error('jumlah_anggota_keluarga')
-                            <p class="text-xs text-rose-500 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-                </div>
-
                 <!-- Grid: Password & Konfirmasi -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>

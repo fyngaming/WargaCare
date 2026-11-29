@@ -12,7 +12,7 @@ use Illuminate\View\View;
 class PengaturanController extends Controller
 {
     /**
-     * Tampilkan formulir pengaturan QRIS dan tarif retribusi lingkungan.
+     * Tampilkan formulir pengaturan QRIS dan tarif tagihan air lingkungan.
      */
     public function index(): View
     {
@@ -22,22 +22,19 @@ class PengaturanController extends Controller
     }
 
     /**
-     * Simpan perubahan pengaturan QRIS dan tarif retribusi.
+     * Simpan perubahan pengaturan QRIS dan tarif tagihan air.
      */
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'nama_lingkungan' => ['required', 'string', 'max:100'],
-            'tarif_per_meter_lebar' => ['required', 'numeric', 'min:0'],
-            'tarif_per_anggota' => ['required', 'numeric', 'min:0'],
-            'biaya_dasar' => ['required', 'numeric', 'min:0'],
+            'tarif_per_m3' => ['required', 'numeric', 'min:0'],
             'catatan_qris' => ['nullable', 'string', 'max:1000'],
             'gambar_qris' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
         ], [
             'nama_lingkungan.required' => 'Nama lingkungan RT/RW wajib diisi.',
-            'tarif_per_meter_lebar.required' => 'Tarif per meter lebar wajib diisi.',
-            'tarif_per_anggota.required' => 'Tarif per anggota keluarga wajib diisi.',
-            'biaya_dasar.required' => 'Biaya dasar retribusi wajib diisi.',
+            'tarif_per_m3.required' => 'Tarif air per meter kubik (m³) wajib diisi.',
+            'tarif_per_m3.numeric' => 'Tarif air harus berupa angka nominal.',
             'gambar_qris.image' => 'File QRIS harus berupa gambar.',
             'gambar_qris.max' => 'Ukuran gambar QRIS maksimal 2MB.',
         ]);
@@ -56,12 +53,10 @@ class PengaturanController extends Controller
         }
 
         $pengaturan->nama_lingkungan = $validated['nama_lingkungan'];
-        $pengaturan->tarif_per_meter_lebar = $validated['tarif_per_meter_lebar'];
-        $pengaturan->tarif_per_anggota = $validated['tarif_per_anggota'];
-        $pengaturan->biaya_dasar = $validated['biaya_dasar'];
+        $pengaturan->tarif_per_m3 = $validated['tarif_per_m3'];
         $pengaturan->catatan_qris = $validated['catatan_qris'];
         $pengaturan->save();
 
-        return back()->with('success', 'Pengaturan tarif retribusi dan gambar QRIS RT/RW berhasil disimpan!');
+        return back()->with('success', 'Pengaturan tarif air per meter kubik dan gambar QRIS RT/RW berhasil disimpan!');
     }
 }

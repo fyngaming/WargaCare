@@ -73,8 +73,6 @@
                         <th class="py-3.5 px-6">Nama Kepala Keluarga</th>
                         <th class="py-3.5 px-6">No. WhatsApp</th>
                         <th class="py-3.5 px-6">Blok Rumah</th>
-                        <th class="py-3.5 px-6">Lebar Rumah</th>
-                        <th class="py-3.5 px-6">Anggota KK</th>
                         <th class="py-3.5 px-6">Status Akun</th>
                         <th class="py-3.5 px-6 text-right">Aksi</th>
                     </tr>
@@ -98,12 +96,6 @@
                                 <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">
                                     {{ $warga->blok_rumah }}
                                 </span>
-                            </td>
-                            <td class="py-4 px-6 font-semibold text-slate-700">
-                                {{ $warga->lebar_rumah }} Meter
-                            </td>
-                            <td class="py-4 px-6 font-semibold text-slate-700">
-                                {{ $warga->jumlah_anggota_keluarga }} Orang
                             </td>
                             <td class="py-4 px-6">
                                 @if($warga->isAktif())
@@ -144,7 +136,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center py-12 text-slate-400">
+                            <td colspan="5" class="text-center py-12 text-slate-400">
                                 <i class="fa-solid fa-user-slash text-4xl mb-2 text-slate-300 block"></i>
                                 Tidak ada data warga yang sesuai kriteria pencarian.
                             </td>

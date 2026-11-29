@@ -1,16 +1,16 @@
 @extends('layouts.admin')
 
-@section('title', 'Pengaturan QRIS & Tarif Retribusi')
-@section('page_title', 'Pengaturan QRIS & Tarif')
-@section('page_subtitle', 'Konfigurasi gambar QR Code pembayaran dan rumus tarif iuran lingkungan')
+@section('title', 'Pengaturan QRIS & Tarif Air')
+@section('page_title', 'Pengaturan QRIS & Tarif Air')
+@section('page_subtitle', 'Konfigurasi tarif air per meter kubik (m³) dan gambar QR Code pembayaran QRIS')
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">
 
     <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
         <div class="p-6 border-b border-slate-100">
-            <h3 class="font-extrabold text-slate-900 text-base">Formulir Konfigurasi Retribusi</h3>
-            <p class="text-xs text-slate-500 mt-1">Perubahan tarif ini akan digunakan untuk proses generate tagihan berikutnya.</p>
+            <h3 class="font-extrabold text-slate-900 text-base">Konfigurasi Tarif Air & QRIS</h3>
+            <p class="text-xs text-slate-500 mt-1">Perubahan tarif ini akan otomatis diterapkan saat menghitung pemakaian air warga.</p>
         </div>
 
         <form action="{{ route('admin.pengaturan.update') }}" method="POST" enctype="multipart/form-data" class="p-6 sm:p-8 space-y-6">
@@ -19,7 +19,7 @@
 
             <!-- Nama Lingkungan -->
             <div>
-                <label for="nama_lingkungan" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Lingkungan RT / RW</label>
+                <label for="nama_lingkungan" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Lingkungan RT / RW / Pengelola Air</label>
                 <input type="text" id="nama_lingkungan" name="nama_lingkungan" value="{{ old('nama_lingkungan', $pengaturan->nama_lingkungan) }}" required
                     class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-600 focus:ring-4 focus:ring-blue-100 text-sm font-semibold outline-none transition">
                 @error('nama_lingkungan')
@@ -27,45 +27,43 @@
                 @enderror
             </div>
 
-            <!-- Grid Tarif Retribusi -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 bg-slate-50 p-5 rounded-2xl border border-slate-200/80">
-                <!-- Tarif Lebar Rumah -->
-                <div>
-                    <label for="tarif_per_meter_lebar" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Tarif per Meter Lebar Rumah
-                    </label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-bold text-slate-400 pointer-events-none">Rp</span>
-                        <input type="number" min="0" step="500" id="tarif_per_meter_lebar" name="tarif_per_meter_lebar" value="{{ old('tarif_per_meter_lebar', $pengaturan->tarif_per_meter_lebar) }}" required
-                            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-blue-600 text-sm font-bold outline-none transition">
+            <!-- Tarif Air per Meter Kubik -->
+            <div class="bg-blue-50/70 p-6 rounded-2xl border border-blue-100 space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg shadow-md shadow-blue-500/20">
+                        <i class="fa-solid fa-faucet-drip"></i>
                     </div>
-                    <p class="text-[11px] text-slate-500 mt-1">Contoh: Rp5.000 / meter</p>
+                    <div>
+                        <h4 class="text-sm font-extrabold text-slate-900">Tarif Air per Meter Kubik (m³)</h4>
+                        <p class="text-xs text-slate-500">Nominal biaya air yang dikenakan untuk setiap 1 meter kubik (m³) pemakaian.</p>
+                    </div>
                 </div>
 
-                <!-- Tarif per Anggota Keluarga -->
-                <div>
-                    <label for="tarif_per_anggota" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Tarif per Anggota Keluarga
+                <div class="max-w-md pt-2">
+                    <label for="tarif_per_m3" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Besaran Tarif per m³
                     </label>
                     <div class="relative">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-bold text-slate-400 pointer-events-none">Rp</span>
-                        <input type="number" min="0" step="500" id="tarif_per_anggota" name="tarif_per_anggota" value="{{ old('tarif_per_anggota', $pengaturan->tarif_per_anggota) }}" required
-                            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-blue-600 text-sm font-bold outline-none transition">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-sm font-bold text-slate-400 pointer-events-none">Rp</span>
+                        <input type="number" min="0" step="100" id="tarif_per_m3" name="tarif_per_m3" 
+                            value="{{ old('tarif_per_m3', $pengaturan->tarif_per_m3 ?? 1000) }}" required
+                            class="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 bg-white focus:border-blue-600 text-base font-extrabold text-blue-700 outline-none transition">
+                        <span class="absolute inset-y-0 right-0 pr-4 flex items-center text-xs font-bold text-slate-400 pointer-events-none">/ m³</span>
                     </div>
-                    <p class="text-[11px] text-slate-500 mt-1">Contoh: Rp3.000 / orang</p>
+                    @error('tarif_per_m3')
+                        <p class="text-xs text-rose-500 mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
-                <!-- Biaya Dasar -->
-                <div>
-                    <label for="biaya_dasar" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Biaya Dasar / Abonemen
-                    </label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-bold text-slate-400 pointer-events-none">Rp</span>
-                        <input type="number" min="0" step="500" id="biaya_dasar" name="biaya_dasar" value="{{ old('biaya_dasar', $pengaturan->biaya_dasar) }}" required
-                            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-blue-600 text-sm font-bold outline-none transition">
+                <!-- Rumus Transparan -->
+                <div class="bg-white/90 p-4 rounded-xl border border-blue-200/60 text-xs text-slate-600 flex items-start gap-2.5">
+                    <i class="fa-solid fa-circle-info text-blue-600 mt-0.5 shrink-0"></i>
+                    <div>
+                        <span class="font-bold text-slate-800">Rumus Tagihan Otomatis:</span>
+                        <p class="mt-0.5 text-slate-600">
+                            <b>Total Tagihan</b> = (<b>Meteran Bulan Terakhir</b> &minus; <b>Meteran Bulan Lalu</b>) &times; <b>Tarif per m³</b>
+                        </p>
                     </div>
-                    <p class="text-[11px] text-slate-500 mt-1">Contoh: Rp10.000 / rumah</p>
                 </div>
             </div>
 

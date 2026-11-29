@@ -42,21 +42,6 @@
                 </div>
             </div>
 
-            <!-- Grid Parameter Hitungan Retribusi -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
-                <div>
-                    <label for="lebar_rumah" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Lebar Depan Rumah (Meter)</label>
-                    <input type="number" step="0.5" min="0" max="100" id="lebar_rumah" name="lebar_rumah" value="{{ old('lebar_rumah', $user->lebar_rumah) }}" required
-                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-blue-600 text-sm font-bold outline-none transition">
-                </div>
-
-                <div>
-                    <label for="jumlah_anggota_keluarga" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Jumlah Anggota Keluarga</label>
-                    <input type="number" min="1" max="30" id="jumlah_anggota_keluarga" name="jumlah_anggota_keluarga" value="{{ old('jumlah_anggota_keluarga', $user->jumlah_anggota_keluarga) }}" required
-                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-blue-600 text-sm font-bold outline-none transition">
-                </div>
-            </div>
-
             <!-- Status Akun -->
             <div>
                 <label for="status_akun" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Status Akun</label>

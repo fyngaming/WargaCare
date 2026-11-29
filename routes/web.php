@@ -83,9 +83,10 @@ Route::prefix('admin')
         Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan.index');
         Route::put('/pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
 
-        // Manajemen Tagihan & Retribusi
+        // Manajemen Tagihan Air & Retribusi
         Route::get('/tagihan', [TagihanController::class, 'index'])->name('tagihan.index');
         Route::post('/tagihan/generate-massal', [TagihanController::class, 'generateMassal'])->name('tagihan.generate');
+        Route::put('/tagihan/{tagihan}/meteran', [TagihanController::class, 'updateMeteran'])->name('tagihan.meteran');
         Route::get('/tagihan/verifikasi', [TagihanController::class, 'verifikasiList'])->name('tagihan.verifikasi');
         Route::post('/tagihan/{tagihan}/setujui', [TagihanController::class, 'setujui'])->name('tagihan.setujui');
         Route::post('/tagihan/{tagihan}/tolak', [TagihanController::class, 'tolak'])->name('tagihan.tolak');

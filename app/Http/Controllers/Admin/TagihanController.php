@@ -40,12 +40,13 @@ class TagihanController extends Controller
             });
         }
 
-        $tagihans = $query->latest()->paginate(15)->withQueryString();
+        $tagihans = $query->latest('id')->paginate(20)->withQueryString();
         $pengaturan = Pengaturan::getSettings();
 
         // Ringkasan periode yang dipilih
         $totalNominal = Tagihan::where('bulan', $bulan)->where('tahun', $tahun)->sum('total_tagihan');
         $totalLunas = Tagihan::where('bulan', $bulan)->where('tahun', $tahun)->where('status', 'lunas')->sum('total_tagihan');
+        $totalPemakaianM3 = Tagihan::where('bulan', $bulan)->where('tahun', $tahun)->sum('jumlah_pemakaian');
         $countBelumLunas = Tagihan::where('bulan', $bulan)->where('tahun', $tahun)->whereIn('status', ['belum_bayar', 'ditolak'])->count();
 
         return view('admin.tagihan.index', compact(
@@ -55,12 +56,13 @@ class TagihanController extends Controller
             'pengaturan',
             'totalNominal',
             'totalLunas',
+            'totalPemakaianM3',
             'countBelumLunas'
         ));
     }
 
     /**
-     * Generate tagihan massal untuk seluruh warga aktif pada bulan & tahun tertentu.
+     * Generate tagihan air massal untuk seluruh warga aktif pada bulan & tahun tertentu.
      */
     public function generateMassal(Request $request): RedirectResponse
     {
@@ -75,6 +77,7 @@ class TagihanController extends Controller
         $bulan = (int) $validated['bulan'];
         $tahun = (int) $validated['tahun'];
         $pengaturan = Pengaturan::getSettings();
+        $tarifPerM3 = $pengaturan->tarif_per_m3 ?? 1000;
 
         // Ambil semua warga aktif
         $wargas = User::where('role', 'masyarakat')
@@ -88,7 +91,7 @@ class TagihanController extends Controller
         $berhasil = 0;
         $dilewati = 0;
 
-        DB::transaction(function () use ($wargas, $bulan, $tahun, $pengaturan, &$berhasil, &$dilewati) {
+        DB::transaction(function () use ($wargas, $bulan, $tahun, $tarifPerM3, &$berhasil, &$dilewati) {
             foreach ($wargas as $warga) {
                 // Cegah duplikasi tagihan pada periode yang sama
                 $sudahAda = Tagihan::where('user_id', $warga->id)
@@ -102,20 +105,36 @@ class TagihanController extends Controller
                     continue;
                 }
 
-                // Hitung total: (lebar_rumah * tarif_lebar) + (anggota * tarif_anggota) + biaya_dasar
-                $total = ($warga->lebar_rumah * $pengaturan->tarif_per_meter_lebar)
-                    + ($warga->jumlah_anggota_keluarga * $pengaturan->tarif_per_anggota)
-                    + $pengaturan->biaya_dasar;
+                // Cari tagihan periode sebelumnya untuk mengambil meteran akhir sebagai meteran awal bulan ini
+                $tagihanSebelumnya = Tagihan::where('user_id', $warga->id)
+                    ->where(function ($q) use ($bulan, $tahun) {
+                        $q->where('tahun', '<', $tahun)
+                            ->orWhere(function ($q2) use ($bulan, $tahun) {
+                                $q2->where('tahun', $tahun)->where('bulan', '<', $bulan);
+                            });
+                    })
+                    ->orderBy('tahun', 'desc')
+                    ->orderBy('bulan', 'desc')
+                    ->first();
+
+                $meterAwal = $tagihanSebelumnya ? (float) $tagihanSebelumnya->meter_akhir : 0;
+                $meterAkhir = $meterAwal; // Awalnya sama (pemakaian 0) sebelum dicatat meter akhir oleh petugas
+                $pemakaian = 0;
+                $total = $pemakaian * $tarifPerM3;
 
                 Tagihan::create([
                     'user_id' => $warga->id,
                     'bulan' => $bulan,
                     'tahun' => $tahun,
-                    'lebar_rumah' => $warga->lebar_rumah,
-                    'tarif_per_meter_lebar' => $pengaturan->tarif_per_meter_lebar,
-                    'jumlah_anggota_keluarga' => $warga->jumlah_anggota_keluarga,
-                    'tarif_per_anggota' => $pengaturan->tarif_per_anggota,
-                    'biaya_dasar' => $pengaturan->biaya_dasar,
+                    'meter_awal' => $meterAwal,
+                    'meter_akhir' => $meterAkhir,
+                    'jumlah_pemakaian' => $pemakaian,
+                    'tarif_per_m3' => $tarifPerM3,
+                    'lebar_rumah' => 0,
+                    'tarif_per_meter_lebar' => 0,
+                    'jumlah_anggota_keluarga' => 0,
+                    'tarif_per_anggota' => 0,
+                    'biaya_dasar' => 0,
                     'total_tagihan' => $total,
                     'status' => 'belum_bayar',
                 ]);
@@ -130,7 +149,42 @@ class TagihanController extends Controller
             9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
         ][$bulan] ?? $bulan;
 
-        return back()->with('success', "Generate tagihan periode {$namaBulan} {$tahun} selesai! {$berhasil} tagihan baru dibuat, {$dilewati} dilewati karena sudah ada sebelumnya.");
+        return back()->with('success', "Generate tagihan air periode {$namaBulan} {$tahun} selesai! {$berhasil} tagihan warga dibuat (meter awal otomatis diambil dari bulan lalu), {$dilewati} dilewati karena sudah ada.");
+    }
+
+    /**
+     * Input atau perbarui angka meteran air warga (meter awal, meter akhir).
+     */
+    public function updateMeteran(Request $request, Tagihan $tagihan): RedirectResponse
+    {
+        $validated = $request->validate([
+            'meter_awal' => ['required', 'numeric', 'min:0'],
+            'meter_akhir' => ['required', 'numeric', 'min:0'],
+        ], [
+            'meter_awal.required' => 'Angka meteran bulan lalu wajib diisi.',
+            'meter_akhir.required' => 'Angka meteran bulan ini wajib diisi.',
+        ]);
+
+        $meterAwal = (float) $validated['meter_awal'];
+        $meterAkhir = (float) $validated['meter_akhir'];
+
+        if ($meterAkhir < $meterAwal) {
+            return back()->with('error', "Meteran bulan ini ({$meterAkhir} m³) tidak boleh lebih kecil dari meteran bulan lalu ({$meterAwal} m³).");
+        }
+
+        $pemakaian = max(0, $meterAkhir - $meterAwal);
+        $tarif = (float) ($tagihan->tarif_per_m3 ?: Pengaturan::getSettings()->tarif_per_m3);
+        $total = $pemakaian * $tarif;
+
+        $tagihan->update([
+            'meter_awal' => $meterAwal,
+            'meter_akhir' => $meterAkhir,
+            'jumlah_pemakaian' => $pemakaian,
+            'tarif_per_m3' => $tarif,
+            'total_tagihan' => $total,
+        ]);
+
+        return back()->with('success', "Meteran air {$tagihan->user->name} berhasil disimpan! Pemakaian: {$pemakaian} m³ × Rp".number_format($tarif, 0, ',', '.').' = Rp'.number_format($total, 0, ',', '.'));
     }
 
     /**
@@ -195,7 +249,7 @@ class TagihanController extends Controller
     }
 
     /**
-     * Cetak atau unduh Laporan Pembayaran Tagihan ke format PDF via DomPDF.
+     * Cetak atau unduh Laporan Pembayaran Tagihan Air ke format PDF via DomPDF.
      */
     public function exportPdf(Request $request): Response
     {
@@ -216,6 +270,7 @@ class TagihanController extends Controller
         $totalNominal = $tagihans->sum('total_tagihan');
         $totalLunas = $tagihans->where('status', 'lunas')->sum('total_tagihan');
         $totalBelumLunas = $tagihans->where('status', '!=', 'lunas')->sum('total_tagihan');
+        $totalPemakaianM3 = $tagihans->sum('jumlah_pemakaian');
 
         $bulanNames = [
             1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
@@ -232,9 +287,10 @@ class TagihanController extends Controller
             'pengaturan',
             'totalNominal',
             'totalLunas',
-            'totalBelumLunas'
+            'totalBelumLunas',
+            'totalPemakaianM3'
         ))->setPaper('a4', 'portrait');
 
-        return $pdf->download("Laporan_Retribusi_{$namaBulan}_{$tahun}.pdf");
+        return $pdf->download("Laporan_Tagihan_Air_{$namaBulan}_{$tahun}.pdf");
     }
 }

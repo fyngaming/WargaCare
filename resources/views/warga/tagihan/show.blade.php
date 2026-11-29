@@ -1,6 +1,6 @@
 @extends('layouts.warga')
 
-@section('title', 'Bayar Tagihan ' . $tagihan->periode)
+@section('title', 'Bayar Tagihan Air ' . $tagihan->periode)
 
 @section('content')
 <div class="max-w-xl mx-auto space-y-6">
@@ -16,9 +16,9 @@
         <!-- Header Info -->
         <div class="text-center space-y-1">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700">
-                <i class="fa-solid fa-receipt"></i> Tagihan Iuran {{ $tagihan->periode }}
+                <i class="fa-solid fa-faucet-drip"></i> Tagihan Air Periode {{ $tagihan->periode }}
             </span>
-            <h2 class="text-2xl font-black text-slate-900 tracking-tight pt-1">
+            <h2 class="text-3xl font-black text-slate-900 tracking-tight pt-1">
                 Rp{{ number_format($tagihan->total_tagihan, 0, ',', '.') }}
             </h2>
             <button onclick="salinNominal('{{ (int) $tagihan->total_tagihan }}')" class="text-xs text-blue-600 hover:underline font-bold inline-flex items-center gap-1">
@@ -27,14 +27,42 @@
             <p id="copy-msg" class="text-[11px] text-emerald-600 font-bold hidden">Nominal berhasil disalin!</p>
         </div>
 
+        <!-- Rincian Pemakaian Air Transparan -->
+        <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-100 text-xs text-slate-700 space-y-2">
+            <p class="font-extrabold text-blue-900 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                <i class="fa-solid fa-gauge-high text-blue-600"></i> Rincian Pemakaian Air Anda:
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center pt-1">
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+                    <span class="text-[10px] text-slate-400 font-bold block uppercase">Meter Lalu</span>
+                    <span class="font-extrabold text-slate-800 text-xs mt-0.5 block">{{ number_format($tagihan->meter_awal, 1, ',', '.') }} m³</span>
+                </div>
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+                    <span class="text-[10px] text-slate-400 font-bold block uppercase">Meter Ini</span>
+                    <span class="font-extrabold text-blue-700 text-xs mt-0.5 block">{{ number_format($tagihan->meter_akhir, 1, ',', '.') }} m³</span>
+                </div>
+                <div class="bg-white p-2.5 rounded-xl border border-blue-300 shadow-sm">
+                    <span class="text-[10px] text-blue-600 font-bold block uppercase">Pemakaian</span>
+                    <span class="font-black text-blue-600 text-xs mt-0.5 block">{{ number_format($tagihan->jumlah_pemakaian, 1, ',', '.') }} m³</span>
+                </div>
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+                    <span class="text-[10px] text-slate-400 font-bold block uppercase">Tarif/m³</span>
+                    <span class="font-extrabold text-slate-800 text-xs mt-0.5 block">Rp{{ number_format($tagihan->tarif_per_m3, 0, ',', '.') }}</span>
+                </div>
+            </div>
+            <p class="text-[11px] text-slate-500 text-center pt-1 border-t border-blue-100">
+                Hitungan: ({{ number_format($tagihan->meter_akhir, 1, ',', '.') }} &minus; {{ number_format($tagihan->meter_awal, 1, ',', '.') }}) &times; Rp{{ number_format($tagihan->tarif_per_m3, 0, ',', '.') }} = <b class="text-blue-900">Rp{{ number_format($tagihan->total_tagihan, 0, ',', '.') }}</b>
+            </p>
+        </div>
+
         <!-- Status Box Jika Ditolak -->
         @if($tagihan->status === 'ditolak')
             <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
                 <p class="font-bold flex items-center gap-1.5">
                     <i class="fa-solid fa-circle-exclamation text-rose-600 text-sm"></i> Pembayaran Sebelumnya Ditolak
                 </p>
-                <p class="font-medium">Alasan: {{ $tagihan->catatan_admin ?? 'Bukti transfer tidak valid atau belum masuk.' }}</p>
-                <p class="text-[11px] text-rose-600 font-semibold pt-1">Silakan lakukan scan QRIS dan unggah bukti transfer yang benar di bawah.</p>
+                <p class="font-medium">Alasan: {{ $tagihan->catatan_admin ?? 'Bukti transfer tidak valid atau nominal belum sesuai.' }}</p>
+                <p class="text-[11px] text-rose-600 font-semibold pt-1">Silakan lakukan transfer ulang atau unggah bukti pembayaran yang sah.</p>
             </div>
         @endif
 
@@ -61,7 +89,7 @@
                         <i class="fa-solid fa-download"></i>
                         <span>Simpan Gambar QRIS ke Galeri HP</span>
                     </a>
-                    <p class="text-[11px] text-slate-400 mt-1">Gunakan opsi "Pindai dari Galeri" di m-Banking / E-Wallet Anda jika membuka di HP yang sama.</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Bisa di-scan langsung via m-Banking/DANA/GoPay/OVO dari galeri foto HP Anda.</p>
                 </div>
             @endif
 
@@ -106,7 +134,7 @@
             <!-- Jika Lunas -->
             <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-1">
                 <i class="fa-solid fa-circle-check text-emerald-600 text-3xl mb-1"></i>
-                <h4 class="font-bold text-emerald-800 text-base">Tagihan Ini Telah Lunas!</h4>
+                <h4 class="font-bold text-emerald-800 text-base">Tagihan Air Ini Telah Lunas!</h4>
                 <p class="text-xs text-emerald-700">
                     Dibayar pada {{ $tagihan->tanggal_bayar?->translatedFormat('d F Y H:i') }} WIB via {{ $tagihan->metode_bayar === 'tunai_admin' ? 'Tunai Pengurus' : 'QRIS' }}.
                 </p>

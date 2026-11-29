@@ -92,8 +92,8 @@ class WargaController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'no_hp' => ['required', 'string', 'max:20', 'unique:users,no_hp'],
             'blok_rumah' => ['required', 'string', 'max:100'],
-            'lebar_rumah' => ['required', 'numeric', 'min:0', 'max:100'],
-            'jumlah_anggota_keluarga' => ['required', 'integer', 'min:1', 'max:30'],
+            'lebar_rumah' => ['nullable', 'numeric', 'min:0'],
+            'jumlah_anggota_keluarga' => ['nullable', 'integer', 'min:1'],
             'password' => ['nullable', 'string', 'min:6'],
         ], [
             'name.required' => 'Nama Kepala Keluarga wajib diisi.',
@@ -120,8 +120,8 @@ class WargaController extends Controller
             'password' => $password,
             'role' => 'masyarakat',
             'blok_rumah' => $validated['blok_rumah'],
-            'lebar_rumah' => $validated['lebar_rumah'],
-            'jumlah_anggota_keluarga' => $validated['jumlah_anggota_keluarga'],
+            'lebar_rumah' => $validated['lebar_rumah'] ?? 0,
+            'jumlah_anggota_keluarga' => $validated['jumlah_anggota_keluarga'] ?? 1,
             'status_akun' => 'aktif',
             'must_change_password' => $mustChange,
         ]);
@@ -147,8 +147,8 @@ class WargaController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'no_hp' => ['required', 'string', 'max:20', 'unique:users,no_hp,'.$user->id],
             'blok_rumah' => ['required', 'string', 'max:100'],
-            'lebar_rumah' => ['required', 'numeric', 'min:0', 'max:100'],
-            'jumlah_anggota_keluarga' => ['required', 'integer', 'min:1', 'max:30'],
+            'lebar_rumah' => ['nullable', 'numeric', 'min:0'],
+            'jumlah_anggota_keluarga' => ['nullable', 'integer', 'min:1'],
             'status_akun' => ['required', 'in:aktif,nonaktif'],
             'password' => ['nullable', 'string', 'min:6'],
         ]);
@@ -159,8 +159,8 @@ class WargaController extends Controller
             'name' => $validated['name'],
             'no_hp' => $cleanHp,
             'blok_rumah' => $validated['blok_rumah'],
-            'lebar_rumah' => $validated['lebar_rumah'],
-            'jumlah_anggota_keluarga' => $validated['jumlah_anggota_keluarga'],
+            'lebar_rumah' => $validated['lebar_rumah'] ?? $user->lebar_rumah ?? 0,
+            'jumlah_anggota_keluarga' => $validated['jumlah_anggota_keluarga'] ?? $user->jumlah_anggota_keluarga ?? 1,
             'status_akun' => $validated['status_akun'],
         ];
 

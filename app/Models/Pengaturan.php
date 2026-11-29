@@ -23,6 +23,7 @@ class Pengaturan extends Model
      */
     protected $fillable = [
         'nama_lingkungan',
+        'tarif_per_m3',
         'gambar_qris',
         'tarif_per_meter_lebar',
         'tarif_per_anggota',
@@ -38,6 +39,7 @@ class Pengaturan extends Model
     protected function casts(): array
     {
         return [
+            'tarif_per_m3' => 'decimal:2',
             'tarif_per_meter_lebar' => 'decimal:2',
             'tarif_per_anggota' => 'decimal:2',
             'biaya_dasar' => 'decimal:2',
@@ -52,12 +54,13 @@ class Pengaturan extends Model
         return self::firstOrCreate(
             ['id' => 1],
             [
-                'nama_lingkungan' => 'RT 05 / RW 02',
+                'nama_lingkungan' => 'RT 05 / RW 02 - Kelurahan Sejahtera',
+                'tarif_per_m3' => 1000,
                 'gambar_qris' => null,
-                'tarif_per_meter_lebar' => 5000,
-                'tarif_per_anggota' => 3000,
-                'biaya_dasar' => 10000,
-                'catatan_qris' => 'Pastikan nominal transfer sesuai dengan total tagihan dan simpan bukti transaksi.',
+                'tarif_per_meter_lebar' => 0,
+                'tarif_per_anggota' => 0,
+                'biaya_dasar' => 0,
+                'catatan_qris' => 'Silakan scan QRIS di atas via m-Banking atau e-Wallet (BCA, Mandiri, BRI, GoPay, OVO, Dana). Cantumkan nama dan blok rumah pada berita transfer.',
             ]
         );
     }

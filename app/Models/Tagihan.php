@@ -26,6 +26,10 @@ class Tagihan extends Model
         'user_id',
         'bulan',
         'tahun',
+        'meter_awal',
+        'meter_akhir',
+        'jumlah_pemakaian',
+        'tarif_per_m3',
         'lebar_rumah',
         'tarif_per_meter_lebar',
         'jumlah_anggota_keluarga',
@@ -49,6 +53,10 @@ class Tagihan extends Model
         return [
             'bulan' => 'integer',
             'tahun' => 'integer',
+            'meter_awal' => 'decimal:2',
+            'meter_akhir' => 'decimal:2',
+            'jumlah_pemakaian' => 'decimal:2',
+            'tarif_per_m3' => 'decimal:2',
             'lebar_rumah' => 'decimal:2',
             'tarif_per_meter_lebar' => 'decimal:2',
             'jumlah_anggota_keluarga' => 'integer',
@@ -91,19 +99,11 @@ class Tagihan extends Model
     }
 
     /**
-     * Subtotal komponen lebar rumah.
+     * Teks rincian hitungan pemakaian air.
      */
-    public function getSubtotalLebarAttribute(): float
+    public function getHitunganAirAttribute(): string
     {
-        return (float) ($this->lebar_rumah * $this->tarif_per_meter_lebar);
-    }
-
-    /**
-     * Subtotal komponen anggota keluarga.
-     */
-    public function getSubtotalAnggotaAttribute(): float
-    {
-        return (float) ($this->jumlah_anggota_keluarga * $this->tarif_per_anggota);
+        return $this->jumlah_pemakaian.' m³ × Rp'.number_format($this->tarif_per_m3, 0, ',', '.');
     }
 
     /**

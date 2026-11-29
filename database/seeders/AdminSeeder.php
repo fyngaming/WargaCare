@@ -30,15 +30,16 @@ class AdminSeeder extends Seeder
             ]
         );
 
-        // 2. Data Pengaturan Tarif Retribusi & QRIS RT/RW
+        // 2. Data Pengaturan Tarif Air & QRIS RT/RW
         $pengaturan = Pengaturan::updateOrCreate(
             ['id' => 1],
             [
                 'nama_lingkungan' => 'RT 05 / RW 02 - Kelurahan Sejahtera',
+                'tarif_per_m3' => 1000,
                 'gambar_qris' => null,
-                'tarif_per_meter_lebar' => 5000,
-                'tarif_per_anggota' => 3000,
-                'biaya_dasar' => 10000,
+                'tarif_per_meter_lebar' => 0,
+                'tarif_per_anggota' => 0,
+                'biaya_dasar' => 0,
                 'catatan_qris' => 'Silakan scan QRIS di atas via m-Banking atau e-Wallet (BCA, Mandiri, BRI, GoPay, OVO, Dana). Cantumkan nama dan blok rumah pada berita transfer.',
             ]
         );
@@ -51,7 +52,7 @@ class AdminSeeder extends Seeder
                 'password' => Hash::make('password'),
                 'role' => 'masyarakat',
                 'blok_rumah' => 'Blok A1 No. 05',
-                'lebar_rumah' => 7.00,
+                'lebar_rumah' => 0,
                 'jumlah_anggota_keluarga' => 4,
                 'status_akun' => 'aktif',
                 'must_change_password' => false,
@@ -65,7 +66,7 @@ class AdminSeeder extends Seeder
                 'password' => Hash::make('password'),
                 'role' => 'masyarakat',
                 'blok_rumah' => 'Blok B2 No. 12',
-                'lebar_rumah' => 6.00,
+                'lebar_rumah' => 0,
                 'jumlah_anggota_keluarga' => 3,
                 'status_akun' => 'aktif',
                 'must_change_password' => false,
@@ -80,17 +81,20 @@ class AdminSeeder extends Seeder
                 'password' => Hash::make('password'),
                 'role' => 'masyarakat',
                 'blok_rumah' => 'Blok C3 No. 08',
-                'lebar_rumah' => 8.00,
+                'lebar_rumah' => 0,
                 'jumlah_anggota_keluarga' => 5,
                 'status_akun' => 'pending',
                 'must_change_password' => false,
             ]
         );
 
-        // 5. Sampel Tagihan untuk Bpk. Budi Santoso (Belum Bayar)
-        $totalBudi = ($budi->lebar_rumah * $pengaturan->tarif_per_meter_lebar)
-            + ($budi->jumlah_anggota_keluarga * $pengaturan->tarif_per_anggota)
-            + $pengaturan->biaya_dasar;
+        // 5. Sampel Tagihan Air untuk Bpk. Budi Santoso (Belum Bayar)
+        // Bulan lalu: 120 m3, Bulan ini: 135 m3 -> Pemakaian: 15 m3 -> Total: Rp15.000
+        $meterAwalBudi = 120.00;
+        $meterAkhirBudi = 135.00;
+        $pemakaianBudi = $meterAkhirBudi - $meterAwalBudi;
+        $tarifBudi = $pengaturan->tarif_per_m3 ?? 1000;
+        $totalBudi = $pemakaianBudi * $tarifBudi;
 
         Tagihan::updateOrCreate(
             [
@@ -99,20 +103,27 @@ class AdminSeeder extends Seeder
                 'tahun' => now()->year,
             ],
             [
-                'lebar_rumah' => $budi->lebar_rumah,
-                'tarif_per_meter_lebar' => $pengaturan->tarif_per_meter_lebar,
-                'jumlah_anggota_keluarga' => $budi->jumlah_anggota_keluarga,
-                'tarif_per_anggota' => $pengaturan->tarif_per_anggota,
-                'biaya_dasar' => $pengaturan->biaya_dasar,
+                'meter_awal' => $meterAwalBudi,
+                'meter_akhir' => $meterAkhirBudi,
+                'jumlah_pemakaian' => $pemakaianBudi,
+                'tarif_per_m3' => $tarifBudi,
+                'lebar_rumah' => 0,
+                'tarif_per_meter_lebar' => 0,
+                'jumlah_anggota_keluarga' => 0,
+                'tarif_per_anggota' => 0,
+                'biaya_dasar' => 0,
                 'total_tagihan' => $totalBudi,
                 'status' => 'belum_bayar',
             ]
         );
 
-        // 6. Sampel Tagihan untuk Ibu Siti Aminah (Lunas)
-        $totalSiti = ($siti->lebar_rumah * $pengaturan->tarif_per_meter_lebar)
-            + ($siti->jumlah_anggota_keluarga * $pengaturan->tarif_per_anggota)
-            + $pengaturan->biaya_dasar;
+        // 6. Sampel Tagihan Air untuk Ibu Siti Aminah (Lunas)
+        // Bulan lalu: 80 m3, Bulan ini: 98 m3 -> Pemakaian: 18 m3 -> Total: Rp18.000
+        $meterAwalSiti = 80.00;
+        $meterAkhirSiti = 98.00;
+        $pemakaianSiti = $meterAkhirSiti - $meterAwalSiti;
+        $tarifSiti = $pengaturan->tarif_per_m3 ?? 1000;
+        $totalSiti = $pemakaianSiti * $tarifSiti;
 
         Tagihan::updateOrCreate(
             [
@@ -121,11 +132,15 @@ class AdminSeeder extends Seeder
                 'tahun' => now()->year,
             ],
             [
-                'lebar_rumah' => $siti->lebar_rumah,
-                'tarif_per_meter_lebar' => $pengaturan->tarif_per_meter_lebar,
-                'jumlah_anggota_keluarga' => $siti->jumlah_anggota_keluarga,
-                'tarif_per_anggota' => $pengaturan->tarif_per_anggota,
-                'biaya_dasar' => $pengaturan->biaya_dasar,
+                'meter_awal' => $meterAwalSiti,
+                'meter_akhir' => $meterAkhirSiti,
+                'jumlah_pemakaian' => $pemakaianSiti,
+                'tarif_per_m3' => $tarifSiti,
+                'lebar_rumah' => 0,
+                'tarif_per_meter_lebar' => 0,
+                'jumlah_anggota_keluarga' => 0,
+                'tarif_per_anggota' => 0,
+                'biaya_dasar' => 0,
                 'total_tagihan' => $totalSiti,
                 'status' => 'lunas',
                 'metode_bayar' => 'qris',
